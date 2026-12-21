@@ -31,13 +31,13 @@ Blockstave<span class="brand-div"></span><span class="brand-sub">FIELD TOOLS</sp
 <section id="jobs" class="paper job-paper" aria-labelledby="job-h"><div class="card-heading"><div><div class="eyebrow">02 &nbsp;/&nbsp; OUTPUT</div><h2 id="job-h">Backfill queue</h2></div><span id="q-state" class="soft-tag">Range plan</span></div>
 <p class="card-intro">Only the uncovered intervals, split at your job limit.</p>
 <div class="table-wrap"><table><caption class="sr">The current page of planned jobs. Block endpoints are inclusive.</caption><thead><tr><th scope="col">Job</th><th scope="col">From block</th><th scope="col">To block</th><th scope="col">Blocks</th></tr></thead><tbody id="job-rows"></tbody></table></div>
-<div class="pager" id="job-pager"><span id="job-count"></span><div><button type="button" class="pg" id="j-prev" aria-label="Previous jobs">←</button><button type="button" class="pg" id="j-next" aria-label="Next jobs">→</button></div></div>
+<div class="pager" id="job-pager"><span id="job-count"></span><div><button type="button" class="pg" id="j-prev" aria-label="Previous jobs">Prev</button><button type="button" class="pg" id="j-next" aria-label="Next jobs">Next</button></div></div>
 <div id="jump-wrap" class="jump" hidden><label for="jump">Jump to job</label><input type="text" id="jump" inputmode="numeric" placeholder="e.g. 21"><button class="smallbtn" id="jump-btn" type="button">Go</button><span id="jump-error" role="status"></span></div>
 <div class="export-actions"><button class="primary" id="json-btn" type="button">Export JSON <span aria-hidden="true" class="icon down"></span></button><button class="secondary" id="csv-btn" type="button">Export CSV</button></div><p class="export-note" id="export-note"></p>
 </section>
 <section class="paper interval-paper" aria-labelledby="interval-h"><div class="eyebrow">03 &nbsp;/&nbsp; INSPECTION</div><h2 id="interval-h">Interval index</h2>
 <div class="switches" role="group" aria-label="Which intervals to inspect"><button id="show-gaps" type="button" aria-pressed="true">Gaps</button><button id="show-repeats" type="button" aria-pressed="false">Rescans</button></div>
-<div id="intervals"></div><div class="pager mini" id="int-pager"><span id="int-count"></span><div><button type="button" class="pg" id="i-prev" aria-label="Previous intervals">←</button><button type="button" class="pg" id="i-next" aria-label="Next intervals">→</button></div></div>
+<div id="intervals"></div><div class="pager mini" id="int-pager"><span id="int-count"></span><div><button type="button" class="pg" id="i-prev" aria-label="Previous intervals">Prev</button><button type="button" class="pg" id="i-next" aria-label="Next intervals">Next</button></div></div>
 <p id="interval-help" class="export-note"></p><button id="view-jobs" type="button" class="textbtn" hidden>View selected jobs</button>
 </section></div></div>
 <section class="paper manifest-paper" id="manifest" aria-labelledby="man-h"><div class="card-heading"><div><div class="eyebrow">04 &nbsp;/&nbsp; INPUT</div><h2 id="man-h">Request manifest</h2></div><button type="button" class="textbtn" id="demo-btn">Restore example</button></div>

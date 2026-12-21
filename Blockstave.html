@@ -12,6 +12,8 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .export-note,.pager>span,.jump span{overflow-wrap:anywhere}.icon{display:inline-block;position:relative;width:11px;height:10px;vertical-align:-1px}.icon::before{content:"";position:absolute;width:10px;height:1px;background:currentColor;left:0;top:5px}.icon::after{content:"";position:absolute;width:5px;height:5px;right:1px;top:2px;border-right:1px solid;border-top:1px solid;transform:rotate(45deg)}.southeast{transform:rotate(45deg)}.down{transform:rotate(90deg)}
+
+.pg,.pager .pg{min-width:46px;width:auto;padding:3px 8px;font-size:11px}
 </style>
 </head><body>
 <a href="#main" class="skip">Skip to planner</a>
@@ -39,13 +41,13 @@ Blockstave<span class="brand-div"></span><span class="brand-sub">FIELD TOOLS</sp
 <section id="jobs" class="paper job-paper" aria-labelledby="job-h"><div class="card-heading"><div><div class="eyebrow">02 &nbsp;/&nbsp; OUTPUT</div><h2 id="job-h">Backfill queue</h2></div><span id="q-state" class="soft-tag">Range plan</span></div>
 <p class="card-intro">Only the uncovered intervals, split at your job limit.</p>
 <div class="table-wrap"><table><caption class="sr">The current page of planned jobs. Block endpoints are inclusive.</caption><thead><tr><th scope="col">Job</th><th scope="col">From block</th><th scope="col">To block</th><th scope="col">Blocks</th></tr></thead><tbody id="job-rows"></tbody></table></div>
-<div class="pager" id="job-pager"><span id="job-count"></span><div><button type="button" class="pg" id="j-prev" aria-label="Previous jobs">←</button><button type="button" class="pg" id="j-next" aria-label="Next jobs">→</button></div></div>
+<div class="pager" id="job-pager"><span id="job-count"></span><div><button type="button" class="pg" id="j-prev" aria-label="Previous jobs">Prev</button><button type="button" class="pg" id="j-next" aria-label="Next jobs">Next</button></div></div>
 <div id="jump-wrap" class="jump" hidden><label for="jump">Jump to job</label><input type="text" id="jump" inputmode="numeric" placeholder="e.g. 21"><button class="smallbtn" id="jump-btn" type="button">Go</button><span id="jump-error" role="status"></span></div>
 <div class="export-actions"><button class="primary" id="json-btn" type="button">Export JSON <span aria-hidden="true" class="icon down"></span></button><button class="secondary" id="csv-btn" type="button">Export CSV</button></div><p class="export-note" id="export-note"></p>
 </section>
 <section class="paper interval-paper" aria-labelledby="interval-h"><div class="eyebrow">03 &nbsp;/&nbsp; INSPECTION</div><h2 id="interval-h">Interval index</h2>
 <div class="switches" role="group" aria-label="Which intervals to inspect"><button id="show-gaps" type="button" aria-pressed="true">Gaps</button><button id="show-repeats" type="button" aria-pressed="false">Rescans</button></div>
-<div id="intervals"></div><div class="pager mini" id="int-pager"><span id="int-count"></span><div><button type="button" class="pg" id="i-prev" aria-label="Previous intervals">←</button><button type="button" class="pg" id="i-next" aria-label="Next intervals">→</button></div></div>
+<div id="intervals"></div><div class="pager mini" id="int-pager"><span id="int-count"></span><div><button type="button" class="pg" id="i-prev" aria-label="Previous intervals">Prev</button><button type="button" class="pg" id="i-next" aria-label="Next intervals">Next</button></div></div>
 <p id="interval-help" class="export-note"></p><button id="view-jobs" type="button" class="textbtn" hidden>View selected jobs</button>
 </section></div></div>
 <section class="paper manifest-paper" id="manifest" aria-labelledby="man-h"><div class="card-heading"><div><div class="eyebrow">04 &nbsp;/&nbsp; INPUT</div><h2 id="man-h">Request manifest</h2></div><button type="button" class="textbtn" id="demo-btn">Restore example</button></div>
@@ -216,7 +218,9 @@ if(typeof module!=='undefined'&&module.exports) module.exports=Blockstave;
   const short=x=>{const v=fmt(x);return v.length>21?v.slice(0,8)+'…'+v.slice(-7):v;};
   const tagNumber=(x)=>String(x).padStart(2,'0');
   const text=(id,v)=>{$(id).textContent=v;};
-  const number=(id,n)=>{const e=$(id);e.textContent=short(n);e.title=String(n);e.setAttribute('aria-label',String(n));};
+  const number=(id,n)=>{const e=$(id),label=short(n);e.title=String(n);e.textContent=label;
+    if(label!==fmt(n)){const visual=node('span','',label),full=node('span','sr',String(n));visual.setAttribute('aria-hidden','true');e.replaceChildren(visual,full);}
+  };
   const say=s=>text('status',s);
   const node=(t,cl,txt)=>{const e=document.createElement(t);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e;};
   const makeSvg=(tag,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
@@ -350,7 +354,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=Blockstave;
   });
   $('view-jobs').addEventListener('click',()=>{$('job-h').tabIndex=-1;$('job-h').focus();});
   for(const link of document.querySelectorAll('nav a[href="#coverage"],nav a[href="#jobs"]'))link.addEventListener('click',e=>{if(!active){e.preventDefault();$('analyze').focus();say('Analyze the current inputs first.');}});
-  let lastWidth=-1;new ResizeObserver(()=>{const w=$('chart').clientWidth;if(active&&w!==lastWidth){lastWidth=w;paint(active,(mode==='gaps'?active.gaps:active.overlaps)[selected]);}}).observe($('chart'));
+  let lastWidth=-1;if('ResizeObserver' in window)new ResizeObserver(()=>{const w=$('chart').clientWidth;if(active&&w!==lastWidth){lastWidth=w;paint(active,(mode==='gaps'?active.gaps:active.overlaps)[selected]);}}).observe($('chart'));
   demo();
 })();
 </script></body></html>

@@ -1,0 +1,90 @@
+{
+  "checks": 175,
+  "axe": [
+    {
+      "state": "desktop example",
+      "version": "4.11.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "rescan inspection",
+      "version": "4.11.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "invalid form",
+      "version": "4.11.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "fully covered",
+      "version": "4.11.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "large integer job window",
+      "version": "4.11.1",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "state": "mobile touch",
+      "version": "4.11.1",
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "viewports": [
+    320,
+    340,
+    360,
+    375,
+    390,
+    414,
+    480,
+    560,
+    640,
+    679,
+    680,
+    681,
+    720,
+    768,
+    849,
+    850,
+    851,
+    900,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "downloads": [
+    {
+      "filename": "blockstave-1-20480000-20480999.json",
+      "bytes": 1531
+    },
+    {
+      "filename": "blockstave-1-20480000-20480999.csv",
+      "bytes": 612
+    },
+    {
+      "filename": "blockstave-1-20480000-20480999.json",
+      "bytes": 1531
+    },
+    {
+      "filename": "blockstave-11-0-15.json",
+      "bytes": 413
+    },
+    {
+      "filename": "blockstave-11-0-3999.json",
+      "bytes": 338827
+    }
+  ],
+  "chromium": "158.0.8127.0",
+  "externalRequests": [],
+  "pageErrors": []
+}

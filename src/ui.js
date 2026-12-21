@@ -11,7 +11,9 @@
   const short=x=>{const v=fmt(x);return v.length>21?v.slice(0,8)+'…'+v.slice(-7):v;};
   const tagNumber=(x)=>String(x).padStart(2,'0');
   const text=(id,v)=>{$(id).textContent=v;};
-  const number=(id,n)=>{const e=$(id);e.textContent=short(n);e.title=String(n);e.setAttribute('aria-label',String(n));};
+  const number=(id,n)=>{const e=$(id),label=short(n);e.title=String(n);e.textContent=label;
+    if(label!==fmt(n)){const visual=node('span','',label),full=node('span','sr',String(n));visual.setAttribute('aria-hidden','true');e.replaceChildren(visual,full);}
+  };
   const say=s=>text('status',s);
   const node=(t,cl,txt)=>{const e=document.createElement(t);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e;};
   const makeSvg=(tag,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
@@ -145,6 +147,6 @@
   });
   $('view-jobs').addEventListener('click',()=>{$('job-h').tabIndex=-1;$('job-h').focus();});
   for(const link of document.querySelectorAll('nav a[href="#coverage"],nav a[href="#jobs"]'))link.addEventListener('click',e=>{if(!active){e.preventDefault();$('analyze').focus();say('Analyze the current inputs first.');}});
-  let lastWidth=-1;new ResizeObserver(()=>{const w=$('chart').clientWidth;if(active&&w!==lastWidth){lastWidth=w;paint(active,(mode==='gaps'?active.gaps:active.overlaps)[selected]);}}).observe($('chart'));
+  let lastWidth=-1;if('ResizeObserver' in window)new ResizeObserver(()=>{const w=$('chart').clientWidth;if(active&&w!==lastWidth){lastWidth=w;paint(active,(mode==='gaps'?active.gaps:active.overlaps)[selected]);}}).observe($('chart'));
   demo();
 })();

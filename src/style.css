@@ -5,3 +5,5 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .export-note,.pager>span,.jump span{overflow-wrap:anywhere}.icon{display:inline-block;position:relative;width:11px;height:10px;vertical-align:-1px}.icon::before{content:"";position:absolute;width:10px;height:1px;background:currentColor;left:0;top:5px}.icon::after{content:"";position:absolute;width:5px;height:5px;right:1px;top:2px;border-right:1px solid;border-top:1px solid;transform:rotate(45deg)}.southeast{transform:rotate(45deg)}.down{transform:rotate(90deg)}
+
+.pg,.pager .pg{min-width:46px;width:auto;padding:3px 8px;font-size:11px}
