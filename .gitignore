@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+.qa-output/
+node_modules/

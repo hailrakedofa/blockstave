@@ -1,0 +1,71 @@
+{
+  "format": "blockstave-range-plan/v1",
+  "scope": "demo-filter.final-20480999",
+  "chainId": "1",
+  "method": "eth_getLogs",
+  "endpoints": "inclusive",
+  "window": {
+    "from": "20480000",
+    "to": "20480999"
+  },
+  "maxBlocksPerJob": "64",
+  "missingBlocks": "206",
+  "jobCount": "6",
+  "note": "Ranges only. Apply your original filter and verify the same canonical snapshot before use. No requests have been sent.",
+  "jobs": [
+    {
+      "job": "1",
+      "gap": "1",
+      "from": "20480295",
+      "to": "20480358",
+      "blocks": "64",
+      "fromBlock": "0x1388127",
+      "toBlock": "0x1388166"
+    },
+    {
+      "job": "2",
+      "gap": "1",
+      "from": "20480359",
+      "to": "20480359",
+      "blocks": "1",
+      "fromBlock": "0x1388167",
+      "toBlock": "0x1388167"
+    },
+    {
+      "job": "3",
+      "gap": "2",
+      "from": "20480520",
+      "to": "20480520",
+      "blocks": "1",
+      "fromBlock": "0x1388208",
+      "toBlock": "0x1388208"
+    },
+    {
+      "job": "4",
+      "gap": "3",
+      "from": "20480810",
+      "to": "20480873",
+      "blocks": "64",
+      "fromBlock": "0x138832a",
+      "toBlock": "0x1388369"
+    },
+    {
+      "job": "5",
+      "gap": "3",
+      "from": "20480874",
+      "to": "20480937",
+      "blocks": "64",
+      "fromBlock": "0x138836a",
+      "toBlock": "0x13883a9"
+    },
+    {
+      "job": "6",
+      "gap": "3",
+      "from": "20480938",
+      "to": "20480949",
+      "blocks": "12",
+      "fromBlock": "0x13883aa",
+      "toBlock": "0x13883b5"
+    }
+  ]
+}

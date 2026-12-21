@@ -1,0 +1,14 @@
+{
+  "name": "blockstave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An offline eth_getLogs backfill planner for recorded scan ranges.",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test tests/core.test.cjs tests/release.test.cjs",
+    "test:browser": "python tests/browser.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
