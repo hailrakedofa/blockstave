@@ -116,7 +116,7 @@ const Blockstave = (() => {
     for(let i=0;i<limit;i++){const job=jobAt(p,start+BigInt(i));if(!job)break;out.push(job);}
     return out;
   }
-  const percent = (n,d) => {const t=(n*1000n+d/2n)/d;return (t/10n).toString()+(t%10n?'.'+(t%10n):'')+'%';};
+  const percent = (n,d) => {const t=(n*1000n+d/2n)/d;if(n>0n&&t===0n)return '<0.1%';if(n<d&&t===1000n)return '>99.9%';return (t/10n).toString()+(t%10n?'.'+(t%10n):'')+'%';};
   function exportPlan(p,fmt){
     if(!['json','csv'].includes(fmt))throw Error('Unknown export format.');
     if(p.jobs>EXPORT_LIMIT)throw Error('Export limit: 10,000 jobs. Increase the job size or narrow the window.');

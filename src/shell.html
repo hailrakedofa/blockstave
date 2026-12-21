@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f7f5ef"><meta name="description" content="Find missing Ethereum block ranges from completed eth_getLogs scans and export exact backfill jobs. Offline, without a wallet or RPC endpoint.">
+<title>Blockstave · Ethereum backfill planner</title><style>/*STYLE*/</style>
+</head><body>
+<a href="#main" class="skip">Skip to planner</a>
+<header class="top"><div class="wrap top-row"><a class="brand" href="#main" aria-label="Blockstave home">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="7" fill="#193c39"/><path d="M8 10h13m4 0h3M8 18h4m4 0h12M8 26h11m4 0h5" stroke="#e9d49e" stroke-width="3.4"/></svg>
+Blockstave<span class="brand-div"></span><span class="brand-sub">FIELD TOOLS</span></a>
+<nav aria-label="Workspace navigation"><a href="#coverage">Coverage</a><a href="#jobs">Jobs</a><a href="#manifest">Manifest</a></nav><span class="privacy"><i></i>Local only</span></div></header>
+<main id="main" class="wrap" tabindex="-1">
+<section class="hero" aria-labelledby="hero-title"><div>
+<div class="eyebrow"><span class="tiny-line"></span> ETHEREUM &nbsp;/&nbsp; INDEX OPERATIONS</div>
+<h1 id="hero-title">Find the <em>missing</em> blocks.</h1>
+<p>Turn completed <code>eth_getLogs</code> scans into a map of missed blocks<br class="desk"> and a backfill plan that skips the ranges in your journal.</p></div>
+<div class="stamp"><span class="eyebrow">CURRENT WORKSPACE</span><strong id="workspace-name">Synthetic example</strong><a href="#manifest">Edit manifest <span aria-hidden="true" class="icon southeast"></span></a></div>
+</section>
+<div id="pending-state" class="notice" hidden><strong id="dirty-title">Manifest changed.</strong> <span id="dirty-message">Analyze the current inputs to see and export a new plan.</span> <a href="#manifest">Go to manifest ↓</a></div>
+<div id="result" hidden>
+<section id="coverage" class="plate" aria-labelledby="cover-h"><div class="plate-head"><div><div class="eyebrow light"><span class="tiny-line"></span> 01 &nbsp;/&nbsp; RANGE ANALYSIS</div><h2 id="cover-h">Coverage map</h2></div><div class="scope-chip"><span>CHAIN</span> <b id="scope-chain">1</b></div></div>
+<figure><figcaption class="sr" id="map-alt"></figcaption><div class="chart" id="chart" aria-hidden="true"></div>
+<div class="ruler" aria-hidden="true"><span id="axis-a"></span><span id="axis-mid"></span><span id="axis-b"></span></div></figure>
+<div class="plate-foot"><div class="legend"><span><i class="sw once"></i>Scanned once</span><span><i class="sw repeat"></i>Rescanned</span><span><i class="sw gap"></i>Unscanned</span></div><span class="plate-caption">Inclusive block heights</span></div>
+</section>
+<section aria-label="Window statistics" class="metrics"><div><span class="metric-label">Scanned coverage</span><strong id="m-percent"></strong><small id="m-covered"></small></div><div><span class="metric-label">Missing blocks</span><strong id="m-missing"></strong><small id="m-gaps"></small></div>
+<div><span class="metric-label">Rescanned blocks</span><strong id="m-repeat"></strong><small>Counted once per block</small></div><div><span class="metric-label">Backfill jobs</span><strong id="m-jobs"></strong><small id="m-cap"></small></div></section>
+<div class="results-grid">
+<section id="jobs" class="paper job-paper" aria-labelledby="job-h"><div class="card-heading"><div><div class="eyebrow">02 &nbsp;/&nbsp; OUTPUT</div><h2 id="job-h">Backfill queue</h2></div><span id="q-state" class="soft-tag">Range plan</span></div>
+<p class="card-intro">Only the uncovered intervals, split at your job limit.</p>
+<div class="table-wrap"><table><caption class="sr">The current page of planned jobs. Block endpoints are inclusive.</caption><thead><tr><th scope="col">Job</th><th scope="col">From block</th><th scope="col">To block</th><th scope="col">Blocks</th></tr></thead><tbody id="job-rows"></tbody></table></div>
+<div class="pager" id="job-pager"><span id="job-count"></span><div><button type="button" class="pg" id="j-prev" aria-label="Previous jobs">←</button><button type="button" class="pg" id="j-next" aria-label="Next jobs">→</button></div></div>
+<div id="jump-wrap" class="jump" hidden><label for="jump">Jump to job</label><input type="text" id="jump" inputmode="numeric" placeholder="e.g. 21"><button class="smallbtn" id="jump-btn" type="button">Go</button><span id="jump-error" role="status"></span></div>
+<div class="export-actions"><button class="primary" id="json-btn" type="button">Export JSON <span aria-hidden="true" class="icon down"></span></button><button class="secondary" id="csv-btn" type="button">Export CSV</button></div><p class="export-note" id="export-note"></p>
+</section>
+<section class="paper interval-paper" aria-labelledby="interval-h"><div class="eyebrow">03 &nbsp;/&nbsp; INSPECTION</div><h2 id="interval-h">Interval index</h2>
+<div class="switches" role="group" aria-label="Which intervals to inspect"><button id="show-gaps" type="button" aria-pressed="true">Gaps</button><button id="show-repeats" type="button" aria-pressed="false">Rescans</button></div>
+<div id="intervals"></div><div class="pager mini" id="int-pager"><span id="int-count"></span><div><button type="button" class="pg" id="i-prev" aria-label="Previous intervals">←</button><button type="button" class="pg" id="i-next" aria-label="Next intervals">→</button></div></div>
+<p id="interval-help" class="export-note"></p><button id="view-jobs" type="button" class="textbtn" hidden>View selected jobs</button>
+</section></div></div>
+<section class="paper manifest-paper" id="manifest" aria-labelledby="man-h"><div class="card-heading"><div><div class="eyebrow">04 &nbsp;/&nbsp; INPUT</div><h2 id="man-h">Request manifest</h2></div><button type="button" class="textbtn" id="demo-btn">Restore example</button></div>
+<p class="card-intro">Use one chain, one filter and one canonical snapshot. Log-event heights alone cannot prove which requests finished.</p>
+<form id="form" novalidate><div class="fields"><label>Chain ID<input id="chain" required type="text" autocomplete="off" spellcheck="false"></label><label>Scope label<input id="scope" required type="text" maxlength="80" autocomplete="off" spellcheck="false"></label><label>Window start<input id="start" required type="text" autocomplete="off" spellcheck="false"></label><label>Window end<input id="end" required type="text" autocomplete="off" spellcheck="false"></label><label>Max blocks / job<input id="cap" required type="text" autocomplete="off" spellcheck="false"></label></div>
+<p class="field-hint">The scope label identifies your filter and snapshot; it is not verified by the tool. Choose a job size your provider accepts.</p>
+<label for="journal">Request rows</label><textarea id="journal" rows="9" spellcheck="false" aria-describedby="format-hint"></textarea>
+<p id="format-hint" class="field-hint">One row: <code>complete FROM TO</code>, <code>failed FROM TO</code> or <code>pending FROM TO</code>. Decimal or compact <code>0x</code> hex. Both ends included. A blank journal means nothing was scanned.</p>
+<div class="form-actions"><button id="analyze" class="primary" type="submit">Analyze ranges <span aria-hidden="true" class="icon east"></span></button><button id="import-btn" type="button" class="secondary">Import .txt</button><input hidden aria-label="Local request manifest file" type="file" id="file" accept=".txt,.log,.tsv,text/plain"></div>
+<div class="error" id="form-error" role="alert" hidden></div></form>
+<details><summary>How to interpret this result</summary><p>Only a completed request counts, including one that returned zero matching events. Failed and pending requests do not count. Requests outside the window are ignored; partial overlaps are clipped. The map shows what your journal records, not a proof of on-chain completeness.</p><p>If a chain reorganization changed the history, or if you changed the address, topics or another filter, start with a matching journal. Exported jobs contain only inclusive boundaries, not a runnable RPC request. Reapply the original filter yourself.</p><p id="stats" aria-live="off"></p></details>
+</section>
+<footer><span><b>Blockstave</b> &nbsp;/&nbsp; Offline indexing tools</span><span>No RPC endpoint. No wallet. No uploads.</span></footer>
+<noscript><p>Enable JavaScript to calculate the local plan.</p></noscript><div id="status" role="status" class="sr" aria-live="polite" aria-atomic="true"></div>
+</main><script>/*CORE*/</script><script>/*UI*/</script></body></html>

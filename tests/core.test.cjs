@@ -43,7 +43,7 @@ test('export limit is inclusive at 10,000; repeated block counts are unique',()=
  const q=plan({start:'2',end:'6',manifest:'complete 2 6\ncomplete 3 5\ncomplete 4 6'});A.deepEqual(q.overlaps,[{start:3n,end:6n,size:4n,peak:3}]);
 });
 test('percent rounds to one decimal; invalid paging is rejected',()=>{
- A.equal(B.percent(794n,1000n),'79.4%');A.equal(B.percent(1n,3n),'33.3%');A.equal(B.percent(0n,1n),'0%');
+ A.equal(B.percent(794n,1000n),'79.4%');A.equal(B.percent(1n,3n),'33.3%');A.equal(B.percent(0n,1n),'0%');A.equal(B.percent(1n,100000n),'<0.1%');A.equal(B.percent(99999n,100000n),'>99.9%');
  const p=plan();for(const [start,limit] of [[-1n,1],[1,1],[0n,0],[0n,101]])A.throws(()=>B.page(p,start,limit));
  A.deepEqual(B.page(p,6n),[]);A.equal(B.page(p,4n).length,2);
 });

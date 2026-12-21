@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f7f5ef"><meta name="description" content="Find missing Ethereum block ranges from completed eth_getLogs scans and export exact backfill jobs. Offline, without a wallet or RPC endpoint.">
+<title>Blockstave · Ethereum backfill planner</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;background:#f6f4ee;color:#18352f;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea{font:inherit}button,a,input,textarea,summary{-webkit-tap-highlight-color:transparent}a{color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #ad4818;outline-offset:3px}button,summary{touch-action:manipulation}p,h1,h2,h3,figure{margin:0}h1,h2,.brand,.metrics strong{font-family:Georgia,"Times New Roman",serif;font-weight:normal}h1,h2{line-height:1.03;letter-spacing:-.045em}.wrap{width:min(1184px,calc(100% - 88px));margin-inline:auto}.top{border-bottom:1px solid #d7d9ce}.top-row{display:flex;align-items:center;height:69px;gap:28px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:25px;font-weight:600;letter-spacing:-.055em;white-space:nowrap}.brand-div{height:18px;border-right:1px solid #c6c9bf;margin-left:8px}.brand-sub,.eyebrow,.metric-label,.privacy,.scope-chip,.soft-tag,.ruler,.plate-caption,.pg,.pager>span,.interval-id,.job-num,.export-note code,.chip-mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}.brand-sub,.eyebrow,.metric-label{font-size:10px;letter-spacing:.12em;font-weight:650}.brand-sub{color:#56645b;letter-spacing:.095em}.top nav{display:flex;gap:27px;margin-left:auto}.top nav a,.stamp a,.textbtn{font-weight:650;font-size:13px;text-decoration:none}.top nav a:hover,.stamp a:hover,.textbtn:hover{text-decoration:underline}.privacy,.soft-tag,.scope-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd2c7;padding:5px 10px;border-radius:20px;font-size:11px;white-space:nowrap}.privacy i{width:6px;height:6px;border-radius:50%;background:#45745a}.hero{padding:44px 0 29px;display:flex;justify-content:space-between;align-items:end;gap:24px}.eyebrow{color:#59695d;text-transform:uppercase;display:flex;align-items:center;gap:9px}.tiny-line{display:inline-block;width:25px;height:2px;background:#a75638}.hero h1{font-size:clamp(44px,5.3vw,77px);margin:10px 0 13px}.hero h1 em{color:#97512e;font-weight:normal}.hero p{font-size:16px;color:#495a51;line-height:1.5}code{font:0.94em ui-monospace,SFMono-Regular,Consolas,monospace}.stamp{border-left:2px solid #cfbb92;padding:2px 0 2px 16px;display:grid;gap:4px;min-width:168px}.stamp strong{font:19px Georgia,serif}.stamp a{font-size:12px;color:#83502d;width:fit-content}.plate{background:#173934;color:#f5f3e7;border-radius:12px;padding:22px 27px 16px;box-shadow:0 3px 0 #dce0d4;overflow:hidden}.plate-head,.plate-foot,.card-heading,.pager,.export-actions,.form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow.light{color:#b9c6ad}.eyebrow.light .tiny-line{background:#cdb680}.plate h2,.paper h2{font-size:34px;margin:7px 0}.scope-chip{color:#d6e3d7;border-color:#547067;font-size:10px;overflow:hidden;max-width:40%}.scope-chip b{overflow:hidden;text-overflow:ellipsis}.scope-chip span{color:#b6c7ba}.plate figure{margin-top:8px}.chart{height:78px;position:relative;overflow:hidden}.chart svg{display:block;width:100%;height:100%}.ruler{display:flex;justify-content:space-between;font-size:11px;color:#d6e2d6;gap:6px;font-variant-numeric:tabular-nums}.ruler span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44%}.ruler span:nth-child(2){text-align:center}.plate-foot{margin-top:15px;border-top:1px solid #49655d;padding-top:12px}.legend{display:flex;flex-wrap:wrap;gap:17px}.legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px}.sw{display:inline-block;width:12px;height:11px;border-radius:2px}.once{background:#add5bd}.repeat{background:repeating-linear-gradient(90deg,#eace87 0 2px,#796743 2px 3px)}.gap{border:1px solid #eea983;background:repeating-linear-gradient(135deg,#ce865d 0 1px,#503f31 1px 4px)}.plate-caption{color:#b8c7b9;font-size:10px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:19px 0 22px;border-bottom:1px solid #d7d9ce;padding-bottom:19px}.metrics>div{min-width:0;padding-inline:23px;border-left:1px solid #cfd3c7;display:grid;gap:1px}.metrics>div:first-child{border:0;padding-left:2px}.metric-label{text-transform:uppercase;color:#506152;font-size:10px;letter-spacing:.085em}.metrics strong{line-height:1.13;letter-spacing:-.035em;font-size:clamp(28px,3.4vw,46px);overflow-wrap:anywhere}.metrics>div:nth-child(2) strong{color:#934727}.metrics small,.card-intro,.export-note,.field-hint,.pager{color:#52615a}.metrics small{font-size:12px;overflow-wrap:anywhere}.results-grid{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:18px;align-items:start}.paper{min-width:0;border:1px solid #d8d9cc;background:#fefdf8;border-radius:10px;padding:22px}.paper h2{font-size:31px}.card-intro{font-size:14px}.soft-tag{font-size:10px;color:#456349;background:#ecf1e6;border-color:#d5dfce}.table-wrap{margin-top:16px;width:100%;overflow:auto}.table-wrap table{width:100%;border-collapse:collapse;text-align:left;font:13px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}.table-wrap th{font-weight:650;color:#546459;font-family:system-ui,sans-serif;font-size:11px}.table-wrap th,.table-wrap td{border-bottom:1px solid #e0e2d7;padding:8px 6px;overflow-wrap:anywhere}.table-wrap th:first-child,.table-wrap td:first-child{padding-left:0}.table-wrap th:last-child,.table-wrap td:last-child{text-align:right;padding-right:0}.job-num{font-size:11px;color:#59675d}.marked td{background:#f2efdf}.pager{font-size:11px;margin-top:10px;min-height:30px}.pager>div{display:flex;gap:4px}.pg,.smallbtn,.secondary,.primary,.textbtn,.switches button{border:0;border-radius:5px;font-weight:650}.pg{width:32px;height:30px;line-height:1;background:#f3f4ed;border:1px solid #d5dace;color:#234b3c;font-weight:700}.pg:disabled,.smallbtn:disabled,.secondary:disabled,.primary:disabled{opacity:.43}.pg:not(:disabled):hover,.secondary:not(:disabled):hover,.smallbtn:hover{background:#e7ebde}.primary,.secondary,.smallbtn{padding:9px 13px;font-size:13px;line-height:1.3;min-height:39px}.primary{background:#254a3f;color:#fffdf7}.primary:not(:disabled):hover{background:#14352f}.secondary,.smallbtn{background:#f8f8f1;color:#294a3b;border:1px solid #bfc9bb}.primary span{margin-left:6px}.export-actions,.form-actions{justify-content:flex-start;flex-wrap:wrap}.export-actions{margin-top:14px}.export-note,.field-hint{font-size:12px;line-height:1.5}.export-note{margin-top:9px}.switches{display:inline-flex;background:#f0f1e8;border:1px solid #d9decf;padding:2px;border-radius:6px;margin:10px 0 13px}.switches button{background:transparent;padding:5px 13px;color:#586759;font-size:12px}.switches button[aria-pressed=true]{background:#fffef8;color:#203f33;box-shadow:0 1px 3px #103c262b}.interval{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;border:0;border-top:1px solid #dde1d6;background:transparent;text-align:left;padding:9px 1px;color:#224136;font-size:12px}.interval:last-child{border-bottom:1px solid #dde1d6}.interval:hover,.interval[aria-pressed=true]{background:#f4efdf}.interval-id{display:inline-flex;align-items:center;justify-content:center;width:31px;height:25px;border-radius:4px;background:#f4e7d9;color:#814427;font-size:10px}.interval.rep .interval-id{background:#ede8d3;color:#645124}.range-num{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.interval small{font-size:11px;color:#566258;overflow-wrap:anywhere;text-align:right}.jump{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}.jump label,.jump span{font-size:12px}.jump input{width:118px;height:33px}.smallbtn{min-height:32px;padding:4px 10px}.manifest-paper{margin-top:18px}.textbtn{border:0;background:transparent;color:#86502f;padding:6px 0}.fields{display:grid;grid-template-columns:.6fr 1.8fr 1fr 1fr 1fr;gap:10px;margin:17px 0 6px}label{display:block;color:#30483a;font-size:13px;font-weight:650}input,textarea{background:#fffef9;border:1px solid #acb9a9;border-radius:4px;color:#183c2e;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;padding:8px;min-width:0}label input{width:100%;margin-top:4px}textarea{width:100%;max-width:100%;resize:vertical;line-height:1.5;margin-top:5px}label[for=journal]{margin-top:14px}.form-actions{margin-top:13px}details{border-top:1px solid #d9decf;margin-top:19px;padding-top:12px;font-size:13px}summary{font-weight:650;cursor:pointer;width:fit-content}details p{max-width:85ch;color:#495b51;margin-top:8px}.notice,.error{padding:13px 17px;background:#faeede;border:1px solid #d8ab85;color:#703e24;border-radius:6px;font-size:14px}.notice a{margin-left:5px}.error{margin-top:12px}.blank{color:#526256;padding:10px 0;font-size:13px}.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{position:absolute;z-index:3;background:white;padding:8px}footer{display:flex;justify-content:space-between;gap:8px;padding:20px 0 26px;color:#526359;font-size:11px}[hidden]{display:none!important}
+@media(max-width:850px){.wrap{width:calc(100% - 44px)}.top-row{gap:16px}.hero{padding-top:30px}.results-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.paper{padding:17px}.metrics>div{padding-inline:14px}.interval{grid-template-columns:30px minmax(0,1fr);gap:6px}.interval small{grid-column:2;text-align:left}.fields{grid-template-columns:1fr 2fr 1fr}.brand-sub,.brand-div{display:none}}
+@media(max-width:680px){.wrap{width:calc(100% - 28px)}.top-row{height:57px;gap:12px}.brand{font-size:21px;gap:7px}.brand svg{width:27px;height:27px}.top nav{gap:12px}.top nav a{font-size:12px}.privacy{display:none}.hero{padding:25px 0 20px;align-items:start}.hero h1{font-size:43px;margin:7px 0 9px}.hero p{font-size:14px}.desk{display:none}.stamp{display:none}.eyebrow{font-size:9px}.plate{border-radius:8px;padding:16px 14px 13px}.plate h2{font-size:29px}.chart{height:57px}.legend{gap:10px}.legend span{font-size:10px}.plate-caption{display:none}.plate-foot{margin-top:10px;padding-top:9px}.ruler{font-size:9px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 0;margin:14px 0 16px;padding-bottom:14px}.metrics>div{padding-inline:12px}.metrics>div:nth-child(3){border:0;padding-left:2px}.metrics strong{font-size:32px}.results-grid{display:flex;flex-direction:column;gap:12px}.paper{width:100%;padding:16px}.paper h2{font-size:28px}.interval{grid-template-columns:32px minmax(0,1fr) auto}.interval small{grid-column:auto;text-align:right}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label:nth-child(2){grid-column:auto}.manifest-paper{margin-top:12px}.card-intro{font-size:13px}.table-wrap table{font-size:12px}.table-wrap td,.table-wrap th{padding-inline:3px}.pager .pg{width:40px;height:36px}.primary,.secondary,.switches button{min-height:40px}footer{flex-direction:column}.scope-chip{font-size:9px;padding:3px 7px}.metric-label{font-size:9px}.plate-foot,.card-heading{gap:7px}}
+@media(max-width:365px){.top nav{gap:8px}.hero h1{font-size:38px}.top nav a{font-size:11px}.paper{padding:12px}.ruler span:nth-child(2){display:none}.soft-tag{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.export-note,.pager>span,.jump span{overflow-wrap:anywhere}.icon{display:inline-block;position:relative;width:11px;height:10px;vertical-align:-1px}.icon::before{content:"";position:absolute;width:10px;height:1px;background:currentColor;left:0;top:5px}.icon::after{content:"";position:absolute;width:5px;height:5px;right:1px;top:2px;border-right:1px solid;border-top:1px solid;transform:rotate(45deg)}.southeast{transform:rotate(45deg)}.down{transform:rotate(90deg)}
+</style>
+</head><body>
+<a href="#main" class="skip">Skip to planner</a>
+<header class="top"><div class="wrap top-row"><a class="brand" href="#main" aria-label="Blockstave home">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="7" fill="#193c39"/><path d="M8 10h13m4 0h3M8 18h4m4 0h12M8 26h11m4 0h5" stroke="#e9d49e" stroke-width="3.4"/></svg>
+Blockstave<span class="brand-div"></span><span class="brand-sub">FIELD TOOLS</span></a>
+<nav aria-label="Workspace navigation"><a href="#coverage">Coverage</a><a href="#jobs">Jobs</a><a href="#manifest">Manifest</a></nav><span class="privacy"><i></i>Local only</span></div></header>
+<main id="main" class="wrap" tabindex="-1">
+<section class="hero" aria-labelledby="hero-title"><div>
+<div class="eyebrow"><span class="tiny-line"></span> ETHEREUM &nbsp;/&nbsp; INDEX OPERATIONS</div>
+<h1 id="hero-title">Find the <em>missing</em> blocks.</h1>
+<p>Turn completed <code>eth_getLogs</code> scans into a map of missed blocks<br class="desk"> and a backfill plan that skips the ranges in your journal.</p></div>
+<div class="stamp"><span class="eyebrow">CURRENT WORKSPACE</span><strong id="workspace-name">Synthetic example</strong><a href="#manifest">Edit manifest <span aria-hidden="true" class="icon southeast"></span></a></div>
+</section>
+<div id="pending-state" class="notice" hidden><strong id="dirty-title">Manifest changed.</strong> <span id="dirty-message">Analyze the current inputs to see and export a new plan.</span> <a href="#manifest">Go to manifest ↓</a></div>
+<div id="result" hidden>
+<section id="coverage" class="plate" aria-labelledby="cover-h"><div class="plate-head"><div><div class="eyebrow light"><span class="tiny-line"></span> 01 &nbsp;/&nbsp; RANGE ANALYSIS</div><h2 id="cover-h">Coverage map</h2></div><div class="scope-chip"><span>CHAIN</span> <b id="scope-chain">1</b></div></div>
+<figure><figcaption class="sr" id="map-alt"></figcaption><div class="chart" id="chart" aria-hidden="true"></div>
+<div class="ruler" aria-hidden="true"><span id="axis-a"></span><span id="axis-mid"></span><span id="axis-b"></span></div></figure>
+<div class="plate-foot"><div class="legend"><span><i class="sw once"></i>Scanned once</span><span><i class="sw repeat"></i>Rescanned</span><span><i class="sw gap"></i>Unscanned</span></div><span class="plate-caption">Inclusive block heights</span></div>
+</section>
+<section aria-label="Window statistics" class="metrics"><div><span class="metric-label">Scanned coverage</span><strong id="m-percent"></strong><small id="m-covered"></small></div><div><span class="metric-label">Missing blocks</span><strong id="m-missing"></strong><small id="m-gaps"></small></div>
+<div><span class="metric-label">Rescanned blocks</span><strong id="m-repeat"></strong><small>Counted once per block</small></div><div><span class="metric-label">Backfill jobs</span><strong id="m-jobs"></strong><small id="m-cap"></small></div></section>
+<div class="results-grid">
+<section id="jobs" class="paper job-paper" aria-labelledby="job-h"><div class="card-heading"><div><div class="eyebrow">02 &nbsp;/&nbsp; OUTPUT</div><h2 id="job-h">Backfill queue</h2></div><span id="q-state" class="soft-tag">Range plan</span></div>
+<p class="card-intro">Only the uncovered intervals, split at your job limit.</p>
+<div class="table-wrap"><table><caption class="sr">The current page of planned jobs. Block endpoints are inclusive.</caption><thead><tr><th scope="col">Job</th><th scope="col">From block</th><th scope="col">To block</th><th scope="col">Blocks</th></tr></thead><tbody id="job-rows"></tbody></table></div>
+<div class="pager" id="job-pager"><span id="job-count"></span><div><button type="button" class="pg" id="j-prev" aria-label="Previous jobs">←</button><button type="button" class="pg" id="j-next" aria-label="Next jobs">→</button></div></div>
+<div id="jump-wrap" class="jump" hidden><label for="jump">Jump to job</label><input type="text" id="jump" inputmode="numeric" placeholder="e.g. 21"><button class="smallbtn" id="jump-btn" type="button">Go</button><span id="jump-error" role="status"></span></div>
+<div class="export-actions"><button class="primary" id="json-btn" type="button">Export JSON <span aria-hidden="true" class="icon down"></span></button><button class="secondary" id="csv-btn" type="button">Export CSV</button></div><p class="export-note" id="export-note"></p>
+</section>
+<section class="paper interval-paper" aria-labelledby="interval-h"><div class="eyebrow">03 &nbsp;/&nbsp; INSPECTION</div><h2 id="interval-h">Interval index</h2>
+<div class="switches" role="group" aria-label="Which intervals to inspect"><button id="show-gaps" type="button" aria-pressed="true">Gaps</button><button id="show-repeats" type="button" aria-pressed="false">Rescans</button></div>
+<div id="intervals"></div><div class="pager mini" id="int-pager"><span id="int-count"></span><div><button type="button" class="pg" id="i-prev" aria-label="Previous intervals">←</button><button type="button" class="pg" id="i-next" aria-label="Next intervals">→</button></div></div>
+<p id="interval-help" class="export-note"></p><button id="view-jobs" type="button" class="textbtn" hidden>View selected jobs</button>
+</section></div></div>
+<section class="paper manifest-paper" id="manifest" aria-labelledby="man-h"><div class="card-heading"><div><div class="eyebrow">04 &nbsp;/&nbsp; INPUT</div><h2 id="man-h">Request manifest</h2></div><button type="button" class="textbtn" id="demo-btn">Restore example</button></div>
+<p class="card-intro">Use one chain, one filter and one canonical snapshot. Log-event heights alone cannot prove which requests finished.</p>
+<form id="form" novalidate><div class="fields"><label>Chain ID<input id="chain" required type="text" autocomplete="off" spellcheck="false"></label><label>Scope label<input id="scope" required type="text" maxlength="80" autocomplete="off" spellcheck="false"></label><label>Window start<input id="start" required type="text" autocomplete="off" spellcheck="false"></label><label>Window end<input id="end" required type="text" autocomplete="off" spellcheck="false"></label><label>Max blocks / job<input id="cap" required type="text" autocomplete="off" spellcheck="false"></label></div>
+<p class="field-hint">The scope label identifies your filter and snapshot; it is not verified by the tool. Choose a job size your provider accepts.</p>
+<label for="journal">Request rows</label><textarea id="journal" rows="9" spellcheck="false" aria-describedby="format-hint"></textarea>
+<p id="format-hint" class="field-hint">One row: <code>complete FROM TO</code>, <code>failed FROM TO</code> or <code>pending FROM TO</code>. Decimal or compact <code>0x</code> hex. Both ends included. A blank journal means nothing was scanned.</p>
+<div class="form-actions"><button id="analyze" class="primary" type="submit">Analyze ranges <span aria-hidden="true" class="icon east"></span></button><button id="import-btn" type="button" class="secondary">Import .txt</button><input hidden aria-label="Local request manifest file" type="file" id="file" accept=".txt,.log,.tsv,text/plain"></div>
+<div class="error" id="form-error" role="alert" hidden></div></form>
+<details><summary>How to interpret this result</summary><p>Only a completed request counts, including one that returned zero matching events. Failed and pending requests do not count. Requests outside the window are ignored; partial overlaps are clipped. The map shows what your journal records, not a proof of on-chain completeness.</p><p>If a chain reorganization changed the history, or if you changed the address, topics or another filter, start with a matching journal. Exported jobs contain only inclusive boundaries, not a runnable RPC request. Reapply the original filter yourself.</p><p id="stats" aria-live="off"></p></details>
+</section>
+<footer><span><b>Blockstave</b> &nbsp;/&nbsp; Offline indexing tools</span><span>No RPC endpoint. No wallet. No uploads.</span></footer>
+<noscript><p>Enable JavaScript to calculate the local plan.</p></noscript><div id="status" role="status" class="sr" aria-live="polite" aria-atomic="true"></div>
+</main><script>
+/* Blockstave: inclusive public block ranges, never event rows. */
+const Blockstave = (() => {
+  'use strict';
+  const MAX = (1n << 256n) - 1n;
+  const MAX_ROWS = 2_000;
+  const MAX_TEXT = 180_000;
+  const EXPORT_LIMIT = 10_000n;
+  const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  const min = (a,b) => a < b ? a : b;
+  const max = (a,b) => a > b ? a : b;
+  const hex = n => '0x' + n.toString(16);
+  const ceil = (n,d) => (n + d - 1n) / d;
+  function quantity(value, label='Quantity') {
+    const s = String(value ?? '').trim();
+    if (!/^(?:0|[1-9]\d{0,77}|0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,63}))$/.test(s)) {
+      throw Error(label + ': enter an unsigned decimal or a compact 0x hexadecimal number (no leading zeroes).');
+    }
+    const n = BigInt(s);
+    if (n > MAX) throw Error(label + ': outside the supported 256-bit range.');
+    return n;
+  }
+  function readManifest(value) {
+    if (typeof value !== 'string' || value.length > MAX_TEXT) throw Error('Manifest: maximum 180,000 characters.');
+    const rows = [];
+    const lines = value.split(/\r\n|\n|\r/);
+    for (let i=0;i<lines.length;i++) {
+      const line = lines[i].trim();
+      if (!line || line.startsWith('#')) continue;
+      if (rows.length >= MAX_ROWS) throw Error('Manifest: maximum 2,000 request rows.');
+      const cols = line.split(/\s+/);
+      const prefix = 'Manifest line ' + (i+1);
+      if (cols.length !== 3 || !['complete','failed','pending'].includes(cols[0])) {
+        throw Error(prefix + ': use “complete FROM TO”, “failed FROM TO” or “pending FROM TO”.');
+      }
+      const a=quantity(cols[1],prefix+' start'), b=quantity(cols[2],prefix+' end');
+      if (a>b) throw Error(prefix + ': end must not precede start.');
+      rows.push({state:cols[0],a,b});
+    }
+    return rows;
+  }
+  const demo = Object.freeze({
+    chain:'1', scope:'demo-filter.final-20480999', start:'20480000', end:'20480999', cap:'64',
+    manifest:[
+      '# Synthetic request journal. Both endpoints are included.',
+      'complete 20479980 20480159','complete 20480130 20480294',
+      'failed   20480295 20480359','complete 20480360 20480519',
+      'complete 20480521 20480699','complete 20480680 20480809',
+      'pending  20480810 20480949','complete 20480950 20481024',
+      'complete 20479810 20479840'
+    ].join('\n')
+  });
+  function analyze(input) {
+    const chain=quantity(input.chain,'Chain ID');
+    if (chain===0n) throw Error('Chain ID: use a positive chain identifier.');
+    const scope=String(input.scope??'').trim();
+    if(!/^[a-z0-9][a-z0-9._:@/-]{0,79}$/i.test(scope)) throw Error('Scope label: start with a letter or digit; use up to 80 letters, digits, dots, underscores, colons, slashes, @ or hyphens.');
+    const a=quantity(input.start,'Window start'), b=quantity(input.end,'Window end');
+    if(a>b) throw Error('Window end must not precede window start.');
+    const cap=quantity(input.cap,'Maximum blocks per job');
+    if(cap===0n) throw Error('Maximum blocks per job must be at least one.');
+    const rows=readManifest(input.manifest);
+    const deltas = new Map([[a,0],[b+1n,0]]);
+    const add=(x,d)=>deltas.set(x,(deltas.get(x)||0)+d);
+    const stats={records:rows.length,complete:0,used:0,outside:0,clipped:0,failed:0,pending:0};
+    for(const r of rows){
+      if(r.state!=='complete'){stats[r.state]++;continue;}
+      stats.complete++;
+      const l=max(a,r.a), h=min(b,r.b);
+      if(l>h){stats.outside++;continue;}
+      stats.used++;
+      if(l!==r.a||h!==r.b)stats.clipped++;
+      add(l,1);add(h+1n,-1);
+    }
+    const points=[...deltas.keys()].sort(cmp);
+    const segments=[]; let depth=0, repeated=0n,missing=0n,peak=0;
+    for(let i=0;i+1<points.length;i++){
+      const l=points[i],h=points[i+1]-1n;
+      depth+=deltas.get(l);
+      const size=h-l+1n;
+      if(depth===0)missing+=size;
+      if(depth>1)repeated+=size;
+      peak=Math.max(peak,depth);
+      const last=segments[segments.length-1];
+      if(last && last.depth===depth) last.end=h;
+      else segments.push({start:l,end:h,depth});
+    }
+    // A duplicate block is counted once even when three or more scans overlap.
+    const gaps=[], overlaps=[];let jobs=0n;
+    for(const s of segments) {
+      if(!s.depth){
+        const len=s.end-s.start+1n, count=ceil(len,cap);
+        gaps.push({start:s.start,end:s.end,size:len,first:jobs,count});
+        jobs+=count;
+      }else if(s.depth>1){
+        const last=overlaps[overlaps.length-1];
+        if(last&&last.end+1n===s.start){last.end=s.end;last.size=last.end-last.start+1n;last.peak=Math.max(last.peak,s.depth);}
+        else overlaps.push({start:s.start,end:s.end,size:s.end-s.start+1n,peak:s.depth});
+      }
+    }
+    const total=b-a+1n;
+    return {a,b,total,cap,scope,chain,segments,gaps,overlaps,jobs,missing,repeated,covered:total-missing,once:total-missing-repeated,peak,stats};
+  }
+  function jobAt(p,index){
+    if(typeof index!=='bigint'||index<0n||index>=p.jobs) return null;
+    // Only the visible or exported jobs are generated; no per-block expansion.
+    let lo=0,hi=p.gaps.length-1;
+    while(lo<=hi){const mid=(lo+hi)>>1,g=p.gaps[mid];if(index<g.first)hi=mid-1;
+      else if(index>=g.first+g.count)lo=mid+1;
+      else {const start=g.start+(index-g.first)*p.cap,end=min(g.end,start+p.cap-1n);
+        return {index:index+1n,gap:mid+1,start,end,size:end-start+1n};}}
+    return null;
+  }
+  function page(p,start,limit=5){
+    if(typeof start!=='bigint'||start<0n||!Number.isInteger(limit)||limit<1||limit>100) throw Error('Invalid job page.');
+    const out=[];
+    for(let i=0;i<limit;i++){const job=jobAt(p,start+BigInt(i));if(!job)break;out.push(job);}
+    return out;
+  }
+  const percent = (n,d) => {const t=(n*1000n+d/2n)/d;if(n>0n&&t===0n)return '<0.1%';if(n<d&&t===1000n)return '>99.9%';return (t/10n).toString()+(t%10n?'.'+(t%10n):'')+'%';};
+  function exportPlan(p,fmt){
+    if(!['json','csv'].includes(fmt))throw Error('Unknown export format.');
+    if(p.jobs>EXPORT_LIMIT)throw Error('Export limit: 10,000 jobs. Increase the job size or narrow the window.');
+    const list=[];
+    for(let i=0n;i<p.jobs;i++){
+      const j=jobAt(p,i);
+      list.push({job:String(j.index),gap:String(j.gap),from:String(j.start),to:String(j.end),blocks:String(j.size),fromBlock:hex(j.start),toBlock:hex(j.end)});
+    }
+    if(fmt==='json') return JSON.stringify({
+      format:'blockstave-range-plan/v1',scope:p.scope,chainId:String(p.chain),method:'eth_getLogs',
+      endpoints:'inclusive',window:{from:String(p.a),to:String(p.b)},maxBlocksPerJob:String(p.cap),
+      missingBlocks:String(p.missing),jobCount:String(p.jobs),
+      note:'Ranges only. Apply your original filter and verify the same canonical snapshot before use. No requests have been sent.',
+      jobs:list
+    },null,2)+'\n';
+    const columns=['scope','chainId','job','gap','from','to','blocks','fromBlock','toBlock'];
+    const quote=s=>'"'+String(s).replaceAll('"','""')+'"';
+    return [columns.join(','),...list.map(j=>columns.map(k=>quote(k==='scope'?p.scope:k==='chainId'?p.chain:j[k])).join(','))].join('\r\n')+'\r\n';
+  }
+  return Object.freeze({MAX,MAX_ROWS,MAX_TEXT,EXPORT_LIMIT,demo,quantity,hex,analyze,jobAt,page,percent,exportPlan});
+})();
+if(typeof module!=='undefined'&&module.exports) module.exports=Blockstave;
+</script><script>
+/* The application operates on user-supplied request records, with no RPC client. */
+(() => {
+  'use strict';
+  const B=Blockstave, $=id=>document.getElementById(id);
+  const field={chain:'chain',scope:'scope',start:'start',end:'end',cap:'cap',manifest:'journal'};
+  let active=null,jobStart=0n,mode='gaps',intervalStart=0,selected=-1,revision=0;
+  const jobPage=4n,intervalPage=5;
+  const read=()=>Object.fromEntries(Object.entries(field).map(([k,id])=>[k,$(id).value]));
+  const fmt=x=>x.toLocaleString('en-US');
+  // Keep enormous identifiers inside narrow layouts. The exact values remain in titles, the index and exports.
+  const short=x=>{const v=fmt(x);return v.length>21?v.slice(0,8)+'…'+v.slice(-7):v;};
+  const tagNumber=(x)=>String(x).padStart(2,'0');
+  const text=(id,v)=>{$(id).textContent=v;};
+  const number=(id,n)=>{const e=$(id);e.textContent=short(n);e.title=String(n);e.setAttribute('aria-label',String(n));};
+  const say=s=>text('status',s);
+  const node=(t,cl,txt)=>{const e=document.createElement(t);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e;};
+  const makeSvg=(tag,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
+  const paint=(p,chosen)=>{
+    const width=Math.max(1,$('chart').clientWidth);
+    const svg=makeSvg('svg',{viewBox:'0 0 '+width+' 84',preserveAspectRatio:'none','aria-hidden':'true'});
+    const defs=makeSvg('defs');
+    for(const [id,color,base,d,w] of [['holes','#e1a17d','#614a3e','M-2 2L2 -2M0 7L7 0M5 9L9 5',7],['twice','#f0d997','#a68b59','M1 0V7',5]]){
+      const pattern=makeSvg('pattern',{id,width:w,height:7,patternUnits:'userSpaceOnUse'});
+      pattern.append(makeSvg('rect',{width:w,height:7,fill:base}),makeSvg('path',{d,stroke:color,'stroke-width':1.5}));defs.append(pattern);
+    }
+    svg.append(defs);
+    const x=(key)=>Number(((key-p.a)*10000000n)/p.total)*width/10000000;
+    for(let i=0;i<=40;i++){const xx=i*width/40;svg.append(makeSvg('path',{d:'M'+xx+' 8V79',stroke:i%5===0?'#45625a':'#2c4942','stroke-width':i%5===0?.9:.6}));}
+    for(const s of p.segments){const left=x(s.start),right=x(s.end+1n);svg.append(makeSvg('rect',{x:left,y:32,width:Math.max(0,right-left),height:28,fill:s.depth===0?'url(#holes)':s.depth>1?'url(#twice)':'#afd2b8'}));}
+    // Mark even a subpixel, single-block gap. Nearby markers may merge; the paged index stays exact.
+    for(const g of p.gaps){const mid=(x(g.start)+x(g.end+1n))/2;svg.append(makeSvg('path',{d:'M'+(mid-3.1)+' 20L'+mid+' 24L'+(mid+3.1)+' 20L'+mid+' 16Z', fill:'#f0b08a'}));}
+    if(chosen){const x1=x(chosen.start),x2=x(chosen.end+1n),cx=(x1+x2)/2,w=Math.max(2,x2-x1);
+      svg.append(makeSvg('rect',{x:cx-w/2,y:29,width:w,height:34,fill:'none',stroke:'#fff9d8','stroke-width':2}));}
+    for(const y of [31,61])svg.append(makeSvg('path',{d:'M0 '+y+'H'+width,stroke:'#bed4bf','stroke-opacity':.5,'stroke-width':.7}));
+    $('chart').replaceChildren(svg);
+  };
+  const rangeText=(x)=>x.start===x.end?short(x.start):short(x.start)+' – '+short(x.end);
+  const renderIntervals=()=>{
+    const p=active,list=mode==='gaps'?p.gaps:p.overlaps,host=$('intervals');host.replaceChildren();
+    $('show-gaps').setAttribute('aria-pressed',String(mode==='gaps'));
+    $('show-repeats').setAttribute('aria-pressed',String(mode==='overlaps'));
+    text('show-gaps','Gaps ('+p.gaps.length+')');text('show-repeats','Rescans ('+p.overlaps.length+')');
+    if(!list.length)host.append(node('p','blank',mode==='gaps'?'No recorded gaps in this window.':'No block was scanned more than once.'));
+    list.slice(intervalStart,intervalStart+intervalPage).forEach((v,j)=>{
+      const i=j+intervalStart, btn=node('button','interval'+(mode==='overlaps'?' rep':''));
+      btn.type='button';btn.setAttribute('aria-pressed',String(selected===i));btn.title='Blocks '+v.start+' to '+v.end;
+      const name=(mode==='gaps'?'Gap ':'Rescan ')+(i+1)+': '+v.start+' to '+v.end+', '+v.size+' block'+(v.size===1n?'':'s');
+      btn.setAttribute('aria-label',name+(mode==='gaps'?'; show its jobs':'; highlight on map'));
+      btn.append(node('span','interval-id',(mode==='gaps'?'G':'R')+tagNumber(i+1)),node('span','range-num',rangeText(v)),node('small','',short(v.size)+(v.size===1n?' block':' blocks')));
+      btn.addEventListener('click',()=>{
+        selected=i;
+        for(const b of host.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn));
+        paint(p,v);
+        if(mode==='gaps'){jobStart=(v.first/jobPage)*jobPage;renderJobs();text('interval-help','Gap '+(i+1)+': '+v.start+' to '+v.end+', '+v.count+' planned '+(v.count===1n?'job.':'jobs.'));$('view-jobs').hidden=false;say(name+'. Backfill queue now shows its first job.');}
+        else{text('interval-help','Rescan '+(i+1)+': '+v.start+' to '+v.end+'; at most '+v.peak+' overlapping completed requests. Highlighted on the map.');say(name+'. Up to '+v.peak+' completed requests.');}
+      });host.append(btn);
+    });
+    text('int-count',list.length?'Intervals '+(intervalStart+1)+'–'+Math.min(list.length,intervalStart+intervalPage)+' of '+list.length:'No intervals');
+    $('i-prev').disabled=intervalStart===0;$('i-next').disabled=intervalStart+intervalPage>=list.length;$('int-pager').hidden=list.length<=intervalPage;
+    text('interval-help',mode==='gaps'?'Select a gap to highlight it and show its first job.':'Select a rescan to inspect the highest overlap. Rescans never become backfill jobs.');
+    $('view-jobs').hidden=true;paint(p,list[selected]);
+  };
+  const renderJobs=()=>{
+    const p=active,host=$('job-rows');host.replaceChildren();const entries=B.page(p,jobStart,Number(jobPage));
+    for(const j of entries){
+      const row=node('tr',mode==='gaps'&&selected===j.gap-1?'marked':'');
+      for(const [k,v]of [['job-num',j.index],['',j.start],['',j.end],['',j.size]]){
+        const cell=node('td',k,k?'#'+short(v):short(v));cell.title=String(v);if(short(v)!==fmt(v))cell.setAttribute('aria-label',String(v));row.append(cell);
+      }host.append(row);
+    }
+    if(!entries.length){const row=node('tr'),cell=node('td','blank','All blocks covered. No backfill jobs are needed.');cell.colSpan=4;row.append(cell);host.append(row);}
+    text('job-count',entries.length?'Jobs '+short(jobStart+1n)+'–'+short(jobStart+BigInt(entries.length))+' of '+short(p.jobs):'0 jobs');
+    $('j-prev').disabled=jobStart===0n;$('j-next').disabled=jobStart+jobPage>=p.jobs;$('jump-wrap').hidden=p.jobs<=12n;
+    $('jump').value='';text('jump-error','');
+    $('json-btn').disabled=p.jobs>B.EXPORT_LIMIT;$('csv-btn').disabled=p.jobs>B.EXPORT_LIMIT;
+    text('export-note',p.jobs>B.EXPORT_LIMIT?'Export limit: 10,000 jobs. Increase the job size or narrow the window. The preview still works.':'Exports all jobs, not just this page. JSON and CSV retain exact decimal and hexadecimal boundaries.');
+    text('q-state',p.jobs?'Range plan':'Fully scanned');
+  };
+  function render(p){
+    number('scope-chain',p.chain);number('axis-a',p.a);number('axis-mid',p.a+(p.total-1n)/2n);number('axis-b',p.b);
+    text('m-percent',B.percent(p.covered,p.total));text('m-covered',short(p.covered)+' of '+short(p.total)+' blocks');$('m-covered').title=String(p.covered)+' of '+String(p.total);
+    number('m-missing',p.missing);number('m-repeat',p.repeated);number('m-jobs',p.jobs);
+    text('m-gaps','Across '+p.gaps.length+(p.gaps.length===1?' interval':' intervals'));text('m-cap','Up to '+short(p.cap)+(p.cap===1n?' block / job':' blocks / job'));
+    text('map-alt','Window '+p.a+' to '+p.b+'. '+p.once+' blocks scanned once, '+p.repeated+' scanned more than once, and '+p.missing+' unscanned. Exact gaps and rescans are listed in the interval index.');
+    const s=p.stats;text('stats','Current journal: '+s.used+' completed requests intersect the window; '+s.clipped+' were clipped. Ignored: '+s.outside+' complete outside, '+s.failed+' failed and '+s.pending+' pending.');
+    renderIntervals();renderJobs();
+  }
+  function dirty(){
+    revision++;active=null;$('result').hidden=true;$('pending-state').hidden=false;$('form-error').hidden=true;$('form-error').textContent='';
+    text('dirty-title','Manifest changed.');text('dirty-message','Analyze the current inputs to see and export a new plan.');text('workspace-name','Unanalyzed input');
+    // Remove outdated stats too: the receipt is outside the result container.
+    text('stats','');
+    for(const id of Object.values(field))$(id).removeAttribute('aria-invalid');
+  }
+  function report(msg){
+    active=null;$('result').hidden=true;$('pending-state').hidden=false;
+    text('dirty-title','No current plan.');text('dirty-message','Correct the manifest and analyze again.');
+    text('workspace-name','Input needs review');text('stats','');$('form-error').hidden=false;text('form-error',msg);say('No plan: '+msg);
+  }
+  function analyze(user){
+    try {
+      const data=read(),p=B.analyze(data);
+      active=p;jobStart=0n;mode='gaps';intervalStart=0;selected=-1;
+      $('pending-state').hidden=true;$('form-error').hidden=true;$('form-error').textContent='';$('result').hidden=false;
+      for(const id of Object.values(field))$(id).removeAttribute('aria-invalid');
+      text('workspace-name',Object.keys(B.demo).every(k=>B.demo[k]===data[k])?'Synthetic example':'Custom journal');render(p);
+      if(user){$('cover-h').tabIndex=-1;$('cover-h').focus();say('Analysis ready. '+p.missing+' missing blocks, '+p.jobs+' planned jobs.');}
+    }catch(err){
+      const msg=String(err.message);report(msg);
+      const target=/^Chain/.test(msg)?'chain':/^Scope/.test(msg)?'scope':/^Window start/.test(msg)?'start':/^Window end/.test(msg)?'end':/^Maximum/.test(msg)?'cap':'journal';
+      $(target).setAttribute('aria-invalid','true');if(user)$(target).focus();
+    }
+  }
+  function demo(){revision++;for(const[k,id]of Object.entries(field))$(id).value=B.demo[k];analyze(false);}
+  function switchIntervals(key){if(!active)return;mode=key;intervalStart=0;selected=-1;renderIntervals();renderJobs();say('Showing '+(key==='gaps'?'gaps':'rescans')+'.');}
+  $('show-gaps').addEventListener('click',()=>switchIntervals('gaps'));$('show-repeats').addEventListener('click',()=>switchIntervals('overlaps'));
+  $('i-prev').addEventListener('click',()=>{intervalStart=Math.max(0,intervalStart-intervalPage);renderIntervals();say($('int-count').textContent);});
+  $('i-next').addEventListener('click',()=>{intervalStart+=intervalPage;renderIntervals();say($('int-count').textContent);});
+  $('j-prev').addEventListener('click',()=>{jobStart=jobStart>=jobPage?jobStart-jobPage:0n;renderJobs();say($('job-count').textContent);});
+  $('j-next').addEventListener('click',()=>{jobStart+=jobPage;renderJobs();say($('job-count').textContent);});
+  const jump=()=>{if(!active)return;const s=$('jump').value.trim();
+    if(!/^[1-9]\d{0,77}$/.test(s)||BigInt(s)>active.jobs){text('jump-error','Enter a job number between 1 and '+String(active.jobs)+'.');return;}
+    jobStart=((BigInt(s)-1n)/jobPage)*jobPage;renderJobs();say($('job-count').textContent);};
+  $('jump-btn').addEventListener('click',jump);$('jump').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();jump();}});
+  for(const fmtName of ['json','csv'])$(fmtName+'-btn').addEventListener('click',()=>{
+    if(!active||active.jobs>B.EXPORT_LIMIT)return;
+    const blob=new Blob([B.exportPlan(active,fmtName)],{type:fmtName==='json'?'application/json':'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob), link=node('a');link.href=url;link.download='blockstave-'+active.chain+'-'+active.a+'-'+active.b+'.'+fmtName;
+    document.body.append(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),2000);
+    say('Downloaded the '+fmtName.toUpperCase()+' range plan.');
+  });
+  $('form').addEventListener('submit',e=>{e.preventDefault();revision++;analyze(true);});
+  for(const id of Object.values(field))$(id).addEventListener('input',dirty);
+  $('demo-btn').addEventListener('click',()=>{
+    if(!Object.keys(B.demo).every(k=>read()[k]===B.demo[k])&&!window.confirm('Replace the current inputs with the synthetic example?'))return;
+    demo();$('cover-h').tabIndex=-1;$('cover-h').focus();say('Synthetic example restored.');
+  });
+  $('import-btn').addEventListener('click',()=>$('file').click());
+  $('file').addEventListener('change',async()=>{
+    const file=$('file').files[0];$('file').value='';if(!file)return;
+    const thisRead=++revision;
+    if(file.size>B.MAX_TEXT){dirty();report('Manifest file: maximum 180,000 bytes.');return;}
+    try{const contents=await file.text();if(thisRead!==revision)return;$('journal').value=contents;dirty();say('Manifest imported locally. Review the inputs, then analyze.');$('journal').focus();}
+    catch{if(thisRead===revision){dirty();report('This file could not be read. Your inputs have not been replaced.');}}
+  });
+  $('view-jobs').addEventListener('click',()=>{$('job-h').tabIndex=-1;$('job-h').focus();});
+  for(const link of document.querySelectorAll('nav a[href="#coverage"],nav a[href="#jobs"]'))link.addEventListener('click',e=>{if(!active){e.preventDefault();$('analyze').focus();say('Analyze the current inputs first.');}});
+  let lastWidth=-1;new ResizeObserver(()=>{const w=$('chart').clientWidth;if(active&&w!==lastWidth){lastWidth=w;paint(active,(mode==='gaps'?active.gaps:active.overlaps)[selected]);}}).observe($('chart'));
+  demo();
+})();
+</script></body></html>
